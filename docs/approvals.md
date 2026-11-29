@@ -414,7 +414,7 @@ Anyone holding the log, or an export, can recompute the status of any object at 
 
 ## 8. Hooks for tools [proposed]
 
-The core and the hooks do not know what a tool is. They see an `actor.kind`, an `on_behalf_of` and a grant, nothing more. The same hooks serve an AI agent, a case-management screen and a batch job; the actor's kind changes only which rules apply. A chat that answers people's questions from verified reads is one such tool ([chat.md](chat.md)).
+The core and the hooks do not know what a tool is. They see an `actor.kind`, an `on_behalf_of` and a grant, nothing more. The same hooks serve an AI agent, a case-management screen and a batch job; the actor's kind changes only which rules apply. A proposed chat that would answer people's questions from verified reads would be one such tool ([chat.md](chat.md)).
 
 | Hook | When | Contract |
 |---|---|---|

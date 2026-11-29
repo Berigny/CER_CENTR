@@ -4,7 +4,7 @@
 
 ## In short
 
-A tool calls the reader before it relies on evidence about a subject. The tool might be an AI agent working turn by turn, a case-management screen or a batch job. A chat that answers people's questions from verified reads is one such tool ([chat.md](chat.md)).
+A tool calls the reader before it relies on evidence about a subject. The tool might be an AI agent working turn by turn, a case-management screen or a batch job. A proposed chat that would answer people's questions from verified reads would be one such tool ([chat.md](chat.md)).
 
 - **Reads are passive.** The store records writes only. Getting an object, its heads or a proof adds no entry to the log ([store/0](../spec/store-0.md#log-entry)).
 - **A routine read leaves a read receipt** in the tool's own log, not in the store.
