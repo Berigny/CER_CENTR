@@ -42,6 +42,8 @@ Step 2 replaces a weaker completeness test, "the lane is closed under `prev` bac
 
 The reader itself never writes: not to the store and not to any dictionary. A facet that is not in the profile's dictionary is a finding, never a new allocation.
 
+Enrichment of the objects a turn reads, proposed in [enrichment.md](enrichment.md#8-during-a-turn-proposed), keeps this rule and design rule 10: the reader computes derived enrichment at the turn's watermark, writes none of it and keeps it apart from the derived values in `heads[]`, which still come from record lanes only; a tool records its own proposals later, under its grant.
+
 ### The rule
 
 | Read | Recorded in the store? | Where | Why |
