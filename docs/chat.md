@@ -706,6 +706,7 @@ An answer that nobody can object to is not checked, only accepted. So every answ
 - **The intake decides, not the chat.** Whatever the chat drafts goes through the assert intake ([turn-reader decision 7](turn-reader.md#7-an-intake-for-asserts)). It refuses a malformed id or a failed authority or integrity check, naming every failed code, and records doubts about content as findings. An `approve` the chat signs itself is refused there (`P_GRANT_SCOPE`: a purpose outside the grant's `sign` list), and so is any grant, approver list, rule set or resolution the chat might author, since none is ever within a grant's write scope ([approvals.md section 8](approvals.md#8-hooks-for-tools-proposed)). A refused draft leaves nothing in the log, so the chat shows the codes to the person and does not say that anything was saved.
 - **No tools for the model.** The model proposes queries as data at step 2 and phrases the answer at step 7; it calls nothing, and code runs every read. Nothing it returns approves, writes, revises or deletes anything.
 - **Never on its own initiative.** The chat files, records or sends nothing that the person did not start.
+- **Outside the action gate.** The chat takes no action outside this layer, so the action gate, with its three levels, declared impact and harm reports ([approvals.md 8.1](approvals.md#81-standing-approval-and-the-action-gate)), never applies to it: the person acts, and a harm report stops tools' actions, not a person's.
 
 ## 11. Status, flags and edge records [proposed]
 
