@@ -1,4 +1,4 @@
-# CER_CENTR: an evidence layer for regulatory records
+# CER_EvidenceLab: an evidence layer for regulatory records
 
 A small, portable **evidence object** that sits beside an existing system of record. For each record change or decision it proves what was recorded, under which schema version, who recorded it (a person, a service, or an AI agent and the person accountable for it), when, and which earlier version it replaces.
 
