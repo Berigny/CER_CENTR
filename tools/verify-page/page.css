@@ -1,4 +1,6 @@
-/* The verify page: plain, readable at phone width, light and dark. */
+/* The verify page: plain, readable at phone width, light and dark.
+   Text is at least 4.5:1 against its background and the outline of a control at least
+   3:1 (WCAG 2.2 AA, 1.4.3 and 1.4.11). --line is for decorative rules only. */
 
 :root {
   color-scheme: light dark;
@@ -6,6 +8,7 @@
   --fg: #1b1b1b;
   --muted: #555555;
   --line: #c4c4c4;
+  --control-line: #767676;
   --panel: #f3f3f3;
   --link: #0b57b0;
   --focus: #0b57b0;
@@ -23,6 +26,7 @@
     --fg: #e6e6e6;
     --muted: #a9a9a9;
     --line: #4a4a4a;
+    --control-line: #8c8c8c;
     --panel: #1f1f1f;
     --link: #8ab4f8;
     --focus: #8ab4f8;
@@ -151,7 +155,7 @@ input[type="number"] {
 input[type="number"] {
   width: 12rem;
   padding: 0.25rem 0.5rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-line);
   border-radius: 0.25rem;
   background: var(--bg);
 }
@@ -163,7 +167,7 @@ input:disabled {
 #drop {
   margin-top: 1rem;
   padding: 1.5rem 1rem;
-  border: 2px dashed var(--line);
+  border: 2px dashed var(--control-line);
   border-radius: 0.5rem;
   text-align: center;
   color: var(--muted);

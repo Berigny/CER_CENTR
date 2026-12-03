@@ -6,7 +6,7 @@ A static page that verifies a store/0 export (`manifest.json` and its segment fi
 |---|---|
 | `index.html` | The page, with its Content-Security-Policy and how to serve it |
 | `page.mjs` | Loads the module, reads the chosen files, orders the segments, shows the report |
-| `page.css` | Layout for phone and desktop widths, light and dark colour schemes |
+| `page.css` | Layout for phone and desktop widths, light and dark colour schemes; text at 4.5:1 or more and control outlines at 3:1 or more against their background |
 | `smoke.mjs` | The automated smoke test (Playwright and Chromium) |
 
 There is no build step and no dependency. The full description is section 9 of [`docs/m1-store-spec.md`](../../docs/m1-store-spec.md).
