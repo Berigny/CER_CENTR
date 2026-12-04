@@ -1,0 +1,79 @@
+(meta plan
+  (id "CER-EPIC-01")
+  (title "Daintree agent lifecycle evidence")
+  (version "0.1.0")
+  (status "draft")
+  (spec "development/epics/epic-01-daintree-agent-lifecycle/epic-01.contract.yaml"))
+
+(given no-deps-capture-vnra)
+
+(given task-capture-vnra)
+(meta task-capture-vnra
+  (description "E01-T01 Capture one VNRA test promotion")
+  (acceptance "A second reviewer verifies a fresh clone against a separately held checkpoint and matches the evaluated image digest to the Foundry deployment digest."))
+(normally r-ready-capture-vnra
+  (and task-capture-vnra no-deps-capture-vnra)
+  ready-capture-vnra)
+
+(given task-automate-capture)
+(meta task-automate-capture
+  (description "E01-T02 Automate VNRA capture in report-only mode")
+  (acceptance "Replay safely after partial failure. A sealed digest mismatch passes integrity verification and fails the lineage check."))
+(normally r-ready-automate-capture
+  (and task-automate-capture completed-capture-vnra)
+  ready-automate-capture)
+
+(given task-link-catalogue)
+(meta task-link-catalogue
+  (description "E01-T03 Link catalogue releases and validate a second workload")
+  (acceptance "Trace a deployment to the skills it consumed and trace an exact skill version back to captured deployments."))
+(normally r-ready-link-catalogue
+  (and task-link-catalogue completed-automate-capture)
+  ready-link-catalogue)
+
+(given task-observe-lifecycle)
+(meta task-observe-lifecycle
+  (description "E01-T04 Capture drift, rollback and retirement")
+  (acceptance "Show a test rollback with the restored release, the Foundry observation and the evaluation evidence that applies. Record an observed retirement in a fixture."))
+(normally r-ready-observe-lifecycle
+  (and task-observe-lifecycle completed-link-catalogue)
+  ready-observe-lifecycle)
+
+(given task-gate-promotion)
+(meta task-gate-promotion
+  (description "E01-T05 Introduce one protected promotion control")
+  (acceptance "Exercise pass, mismatch, unavailable evidence and authorised exception. Reconstruct each decision from its policy version and evidence."))
+(normally r-ready-gate-promotion
+  (and task-gate-promotion completed-observe-lifecycle)
+  ready-gate-promotion)
+
+(given task-platform-rollout)
+(meta task-platform-rollout
+  (description "E01-T06 Package shared capture and lifecycle views")
+  (acceptance "A second team onboards a workload and an independent reviewer can trace a deployment from the published records. Any chat shown cites verified objects and a checkpoint."))
+(normally r-ready-platform-rollout
+  (and task-platform-rollout completed-gate-promotion)
+  ready-platform-rollout)
+
+(given task-finalise)
+(meta task-finalise
+  (description "E01-T99 Finalise and verify the deployed footprint")
+  (acceptance "Record source revisions, checkpoint, test and Hence results, reviewer, and any explicit deferrals. Record applicable follow-up tickets."))
+(normally r-ready-finalise
+  (and task-finalise completed-platform-rollout)
+  ready-finalise)
+
+(normally r-closure
+  (and completed-finalise contract-rules-hold tests-green hence-validated)
+  epic-01-closure-ready)
+
+(except d-lineage-unproven
+  (and lineage-unproven)
+  (not epic-01-closure-ready))
+
+(except d-trust-unresolved
+  (and trust-unresolved)
+  (not epic-01-closure-ready))
+
+(prefer d-lineage-unproven r-closure)
+(prefer d-trust-unresolved r-closure)

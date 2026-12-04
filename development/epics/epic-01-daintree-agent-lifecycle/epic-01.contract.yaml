@@ -1,0 +1,22 @@
+contract_id: epic-01-daintree-agent-lifecycle
+version: 0.1.0
+epic: CER-EPIC-01
+name: Daintree agent lifecycle evidence
+goals:
+  - Trace an observed Foundry deployment to an evaluated release and its source artifacts.
+  - Verify a published export from a fresh clone against a separately held checkpoint.
+  - Extend capture to catalogue, operations and a protected promotion control in stages.
+rules:
+  - RULE-01-01: The pilot uses synthetic inputs and observes the existing VNRA test promotion.
+  - RULE-01-02: Evidence distinguishes stable agent, immutable release and environment deployment identities and attributes each assertion to its source. Integrity and release lineage are checked separately.
+  - RULE-01-03: Publish sealed exports with no secrets or restricted source payloads. Keep required source artifacts retrievable under agreed access and retention.
+  - RULE-01-04: Enforcement requires agreed policy, exception and outage handling, plus applicable EvidenceLab trust and real-data prerequisites.
+open_items:
+  - Confirm pilot workflow access, run selection and evaluation artifact fields.
+  - Confirm artifact retention, export custody and checkpoint distribution before automation.
+  - Confirm the protected environment, exception authority and outage behaviour before enforcement.
+implementation_status:
+  scope: draft
+  pilot_fixture_verified: true
+  daintree_run_captured: false
+  hence_validation: not run
