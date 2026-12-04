@@ -13,6 +13,15 @@ There is no build step and no dependency. The full description is section 9 of [
 
 ## Serving and using it
 
+From the repository root, run `make verify-page` to build and serve the
+verifier. The command expects the Rust WebAssembly target to be installed
+(`rustup target add wasm32-unknown-unknown`).
+
+On Windows with Rust installed in Windows and Python 3 in WSL, run
+`./tools/serve-verifier.ps1` from PowerShell if Make is unavailable.
+The server runs in the foreground. Press Ctrl+C to stop it. To use a
+different port, pass `PORT=8001` to Make or `-Port 8001` to the PowerShell script.
+
 Browsers load neither ES modules nor WebAssembly from a `file://` URL, so the page must be served over HTTP. From the repository root:
 
 ```sh
