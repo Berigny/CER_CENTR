@@ -9,7 +9,7 @@
 //! function says `S_EXISTS`.
 
 use std::ffi::OsStr;
-use std::fs::{self, File, OpenOptions};
+use std::fs::{self, OpenOptions};
 use std::io::{self, Read as _, Write as _};
 use std::path::{Path, PathBuf};
 
@@ -150,7 +150,13 @@ pub(crate) fn write_synced(path: &Path, bytes: &[u8]) -> Result<(), StoreError> 
 
 /// Sync an existing file.
 pub(crate) fn sync_file(path: &Path) -> Result<(), StoreError> {
-    File::open(path)
+    let mut options = OpenOptions::new();
+    options.read(true);
+    // Windows FlushFileBuffers requires a handle opened with write access.
+    #[cfg(windows)]
+    options.write(true);
+    options
+        .open(path)
         .and_then(|f| f.sync_all())
         .map_err(io_at(path))
 }
@@ -198,7 +204,7 @@ pub(crate) fn parent_of(path: &Path) -> &Path {
 #[cfg(unix)]
 pub(crate) fn sync_dir(dir: &Path) -> Result<(), StoreError> {
     crate::hook::at("sync", dir)?;
-    File::open(dir)
+    fs::File::open(dir)
         .and_then(|d| d.sync_all())
         .map_err(io_at(dir))
 }
