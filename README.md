@@ -1,23 +1,21 @@
-# CER_EvidenceLab: an evidence layer for regulatory records
+# CER_EvidenceLab
 
-A small, portable **evidence object** that sits beside an existing system of record. For each record change or decision it proves what was recorded, under which schema version, who recorded it (a person, a service, or an AI agent and the person accountable for it), when, and which earlier version it replaces.
+EvidenceLab is a portable evidence layer for records and decisions. Its basic unit is a small, machine-readable **evidence object** with an ID derived from its contents. A change creates a new object linked to the earlier version. Existing registers and databases remain authoritative.
 
-It does not replace any database, schema or register. It reads from them and never writes back. Each object points at the system of record's own schema by hash, so people and AI tools can interpret a record exactly, and anyone with the object can check it without access to the source database.
+Objects link to schema versions, sources and related evidence. Signed checkpoints let recipients verify sealed exports offline. Git and Forgejo can keep and share versions of those exports.
 
-Third parties can reproduce both the evidence and the exact results of faceted queries over it: the same dictionary version, watermark and query give the same rows in any implementation. A coordinate decides which records a query returns, not whether a record was classified correctly or captured completely.
+The goal for AI is durable, task-sized context. A tool can retrieve the authorised evidence for a task and cite the exact objects it used. A later session, agent or model can rebuild that context from the same references. [Target state](development/evidence-layer-target-state.md)
 
-> Not an official publication of, or endorsed by, the Clean Energy Regulator or any other government body. It draws only on publicly available information about the programs it mentions, and all data in this repository is synthetic.
+> Not an official publication of, or endorsed by, the Clean Energy Regulator or any other government body. Regulatory examples draw on publicly available information. Test fixtures use synthetic data.
 
 ## What it is for
 
-- **Audit trails** for decisions and for the service and AI outputs they rely on, with who approved each.
-- **Data shared with other bodies** that the receiver can verify without access to the source system.
-- **Chain of custody** for records that may later be relied on, showing each version in order and who signed it.
-- **Records of AI-assisted checks:** what the model was given, what it returned, and who approved or overrode it.
-- **Public registers as views:** a published list is an evidence object recording a query result, so "what did the list show on date X?" has a provable answer.
-- **Reproducible catalogue queries:** a faceted query such as "every installation record in Victoria under AS/NZS 4777.2" has one exact meaning, so anyone holding the records, the profile's rules for which facets a record has, the dictionary and the watermark gets the same rows ([prime coordinates](#prime-coordinates-for-faceted-queries)).
+- **Decision history** that traces changes, supporting evidence, AI-assisted checks and approvals.
+- **Verifiable sharing** through exports that a recipient can check offline.
+- **Context for AI tools** assembled from individual records and their relationships.
+- **Reproducible views** of a register or catalogue from the same records, query rules and log position. [Faceted queries](#prime-coordinates-for-faceted-queries)
 
-The first domain profile in view, as an example drawn from public information, is CENTR, the proposed Consumer Energy National Technical Regulator ([public description](https://cer.gov.au/national-technical-regulator); [notes](docs/centr-profile-notes.md)). The core is deliberately domain-neutral.
+The format is domain-neutral. CENTR, the proposed Consumer Energy National Technical Regulator, is the first example profile, drawn from public information. [CENTR public description](https://cer.gov.au/national-technical-regulator) · [Profile notes](docs/centr-profile-notes.md)
 
 ## Layout
 
