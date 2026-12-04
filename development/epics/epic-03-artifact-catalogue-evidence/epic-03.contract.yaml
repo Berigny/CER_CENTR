@@ -1,0 +1,17 @@
+contract_id: epic-03-artifact-catalogue-evidence
+version: 0.1.0
+epic: CER-EPIC-03
+name: "Artifact catalogue evidence"
+scope: "Connect deployed releases to the exact skill releases they consumed. Demonstrate that the capture contract works for a second Daintree workload using its existing release path."
+goals:
+  - "A reviewer can navigate from a Foundry deployment to an exact skill package release and its publication evidence, then back to the captured deployments that consumed it."
+entry_requirements:
+  - "Reviewer accepts E02-T99 and records epic-02-handoff-accepted with the source evidence."
+rules:
+  - RULE-03-01: "Bind consumption to the exact versioned lock and resolved package digests from the build or deployment. Mark unobserved consumption as unknown."
+  - RULE-03-02: "Catalogue evidence links identify the release manifest, evidence object and covering checkpoint. The Daintree catalogue remains the source for publication and consumption contracts."
+  - RULE-03-03: "Reverse lookup is scoped to captured deployments and respects the same access boundaries as forward lookup. A second workload checks what parts of the capture contract generalise."
+handoff: "Provide evidence links and reproducible joins for VNRA and the second workload, with documented unknowns and scope."
+implementation_status:
+  scope: draft
+  ticket_acceptance: not run

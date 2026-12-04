@@ -1,0 +1,13 @@
+claims:
+  - id: CLAIM-02-01
+    epic: CER-EPIC-02
+    kind: defeasible
+    status: open
+    text: "The capture workflow can replay after interruption while preserving usable audit evidence."
+    evidence_refs:
+      - findings/01-artifact-lifetime.md
+    defeaters:
+      - text: "A retry produces duplicate or conflicting records without a finding, or an audit-critical source expires before it can be reviewed."
+        mitigating_ticket: E02-T03
+    spl_defeater: d-replay-or-retention-unproven
+    tickets: [E02-T03, E02-T99]

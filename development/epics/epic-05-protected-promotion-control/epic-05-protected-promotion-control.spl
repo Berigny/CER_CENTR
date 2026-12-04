@@ -1,0 +1,76 @@
+; CER-EPIC-05
+; Assert epic-04-handoff-accepted after accepting E04-T99 and linking its Result.
+; At finalisation record contract-rules-hold, review-evidence-recorded and
+; claim-05-01-reviewed when supported by the checks.
+; Assert promotion-authority-unproven if the defect is demonstrated.
+; Record claim-05-01-remediation-verified only after the reviewer checks the fix.
+
+(meta plan
+  (id "CER-EPIC-05")
+  (title "Protected promotion control")
+  (version "0.1.0")
+  (status "draft")
+  (spec "development/epics/epic-05-protected-promotion-control/epic-05.contract.yaml"))
+
+(given task-agree-policy-and-trust)
+(meta task-agree-policy-and-trust
+  (description "E05-T01 Agree policy and verify trust prerequisites")
+  (acceptance "Owner can identify the policy version and expected decisions for pass, mismatch, missing/unavailable evidence and exception. Real use prerequisites have evidence or are explicitly pending."))
+(normally r-ready-agree-policy-and-trust
+  (and task-agree-policy-and-trust epic-04-handoff-accepted)
+  ready-agree-policy-and-trust)
+(normally r-assign-agree-policy-and-trust
+  (and ready-agree-policy-and-trust)
+  assign-to-agree-policy-and-trust-engineer)
+
+(given task-trial-evidence-gate)
+(meta task-trial-evidence-gate
+  (description "E05-T02 Implement and exercise the promotion verdict")
+  (acceptance "A reviewer can recompute each synthetic verdict from the recorded inputs. Tampering, evidence outage, normal mismatch and valid exception each have their own reason."))
+(normally r-ready-trial-evidence-gate
+  (and task-trial-evidence-gate epic-04-handoff-accepted completed-agree-policy-and-trust)
+  ready-trial-evidence-gate)
+(normally r-assign-trial-evidence-gate
+  (and ready-trial-evidence-gate)
+  assign-to-trial-evidence-gate-engineer)
+
+(given task-enable-protected-control)
+(meta task-enable-protected-control
+  (description "E05-T03 Enable one protected environment control")
+  (acceptance "The protected test exercises pass, mismatch, unavailable evidence and authorised exception. Real enforcement is enabled only after applicable trust evidence is accepted."))
+(normally r-ready-enable-protected-control
+  (and task-enable-protected-control epic-04-handoff-accepted completed-trial-evidence-gate)
+  ready-enable-protected-control)
+(normally r-assign-enable-protected-control
+  (and ready-enable-protected-control)
+  assign-to-enable-protected-control-engineer)
+
+(given task-finalise)
+(meta task-finalise
+  (description "E05-T99 Finalise and hand off")
+  (acceptance "Pass, mismatch, unavailable evidence and authorised exception behave as agreed. A reviewer reconstructs each decision from the policy version and evidence. The reviewer records the evidence supporting the contract and the disposition of each claim. The handoff is reproducible from pinned revisions and retained evidence."))
+(normally r-ready-finalise
+  (and task-finalise epic-04-handoff-accepted completed-enable-protected-control)
+  ready-finalise)
+(normally r-assign-finalise
+  (and ready-finalise)
+  assign-to-finalise-reviewer)
+
+(normally r-closure
+  (and epic-04-handoff-accepted completed-agree-policy-and-trust completed-trial-evidence-gate completed-enable-protected-control completed-finalise contract-rules-hold review-evidence-recorded claim-05-01-cleared)
+  epic-05-closure-ready)
+
+(normally r-claim-reviewed
+  (and claim-05-01-reviewed)
+  claim-05-01-cleared)
+
+(normally d-promotion-authority-unproven
+  (and promotion-authority-unproven)
+  (not claim-05-01-cleared))
+
+(normally r-claim-remediated
+  (and claim-05-01-reviewed claim-05-01-remediation-verified)
+  claim-05-01-cleared)
+
+(prefer d-promotion-authority-unproven r-claim-reviewed)
+(prefer r-claim-remediated d-promotion-authority-unproven)

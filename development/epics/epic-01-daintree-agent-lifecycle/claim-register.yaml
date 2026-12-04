@@ -1,29 +1,36 @@
 claims:
   - id: CLAIM-01-01
+    epic: CER-EPIC-01
+    kind: defeasible
+    status: open
+    confidence: medium
+    text: "A qualified run can tie both passing source candidate suites to the exact deployed Foundry version digest."
+    evidence_refs:
+      - findings/04-source-field-bindings.md
+    defeaters:
+      - text: "The digest or report provenance is missing, or the exact Foundry version conflicts with candidate or ACR deployment evidence."
+        mitigating_ticket: E01-T07
+    spl_defeater: d-source-binding-unproven
+    tickets: [E01-T07, E01-T01, E01-T99]
+  - id: CLAIM-01-02
+    epic: CER-EPIC-01
     kind: definite
     status: supported
-    text: The synthetic Forgejo export passed browser verification after retrieval.
+    confidence: high
+    text: "The hand-authored export passed verification after a fresh Forgejo clone."
     evidence_refs: [findings/02-pilot-verification.md]
     defeaters: []
     spl_defeater: null
-    tickets: [E01-T01]
-  - id: CLAIM-01-02
-    kind: defeasible
-    status: open
-    text: Existing VNRA artifacts can connect passing evaluation to the observed deployment.
-    evidence_refs: [findings/01-vnra-source.md]
-    defeaters:
-      - text: The selected evaluation lacks a verifiable binding to the deployed image digest or configuration.
-        mitigating_ticket: E01-T01
-    spl_defeater: d-lineage-unproven
-    tickets: [E01-T01, E01-T02]
+    tickets: [E01-T99]
   - id: CLAIM-01-03
+    epic: CER-EPIC-01
     kind: defeasible
     status: open
-    text: Captured evidence can support a protected promotion control.
-    evidence_refs: ["../../../docs/roadmap.md"]
+    confidence: low
+    text: "The next qualified artifact set is retrievable and approved for the synthetic pilot."
+    evidence_refs: [findings/03-test-run-inventory.md, findings/04-source-field-bindings.md]
     defeaters:
-      - text: Applicable trust prerequisites or policy decisions remain open.
-        mitigating_ticket: E01-T05
-    spl_defeater: d-trust-unresolved
-    tickets: [E01-T05, E01-T99]
+      - text: "Artifacts are unavailable or the synthetic runtime inputs, access or publishing scope cannot be confirmed."
+        mitigating_ticket: E01-T07
+    spl_defeater: d-pilot-inputs-unqualified
+    tickets: [E01-T07, E01-T08, E01-T99]

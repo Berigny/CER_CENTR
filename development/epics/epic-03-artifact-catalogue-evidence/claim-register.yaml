@@ -1,0 +1,13 @@
+claims:
+  - id: CLAIM-03-01
+    epic: CER-EPIC-03
+    kind: defeasible
+    status: open
+    text: "Available release and consumption artifacts establish bidirectional links for two workloads."
+    evidence_refs:
+      - findings/01-release-artifacts.md
+    defeaters:
+      - text: "A workflow only declares a mutable collection, an exact lock cannot be tied to the deployment, or reverse lookup reveals inaccessible deployment details."
+        mitigating_ticket: E03-T03
+    spl_defeater: d-catalogue-link-unproven
+    tickets: [E03-T03, E03-T99]

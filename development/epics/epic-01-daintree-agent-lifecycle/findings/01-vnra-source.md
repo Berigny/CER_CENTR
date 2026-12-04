@@ -1,5 +1,5 @@
 # VNRA source artifacts
 
-The Daintree reusable workflow at `.github/workflows/_vnra-promote-hosted-agent.yml` verifies the source commit and immutable image digest, uploads managed and target evaluation evidence, and uploads `target-hosted-agent-deployment.json` with Foundry agent name, version, status and image digest. Those are sources for the first adapter.
+Daintree’s `.github/workflows/foundry-promote-vnra-hosted-agent-to-test.yml` dispatches Dev to `prot-test` by immutable source commit and image digest. The reusable `_vnra-promote-hosted-agent.yml` checks that digest in the source evaluation, evaluates the active target baseline separately, and uploads `target-hosted-agent-deployment.json` with the deployed agent name, version, status and digest. Inspect the selected run for artifact payloads and missing fields before mapping them.
 
-The live run, evaluation artifact schema, approval event visibility and effective configuration fields remain to be checked in [E01-T01](../tickets/E01-T01-capture-vnra.md).
+EvidenceLab references: [roadmap](../../../../docs/roadmap.md) and [store/0](../../../../spec/store-0.md).

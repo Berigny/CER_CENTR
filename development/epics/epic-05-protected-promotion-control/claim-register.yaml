@@ -1,0 +1,13 @@
+claims:
+  - id: CLAIM-05-01
+    epic: CER-EPIC-05
+    kind: defeasible
+    status: open
+    text: "The agreed protected environment can rely on the verdict with independently reviewable authority and availability behaviour."
+    evidence_refs:
+      - findings/02-trust.md
+    defeaters:
+      - text: "Signer identity, policy integrity, checkpoint trust, independent custody, exception authority or the outage path cannot be demonstrated."
+        mitigating_ticket: E05-T01
+    spl_defeater: d-promotion-authority-unproven
+    tickets: [E05-T01, E05-T99]

@@ -1,0 +1,13 @@
+claims:
+  - id: CLAIM-04-01
+    epic: CER-EPIC-04
+    kind: defeasible
+    status: open
+    text: "Operators can distinguish intent, observation and applicable evaluation through rollback."
+    evidence_refs:
+      - findings/02-operations.md
+    defeaters:
+      - text: "The restored version is inferred from the request, the runtime observation is stale, or the evaluation only matches the image while relevant configuration differs."
+        mitigating_ticket: E04-T03
+    spl_defeater: d-rollback-observation-unproven
+    tickets: [E04-T03, E04-T99]

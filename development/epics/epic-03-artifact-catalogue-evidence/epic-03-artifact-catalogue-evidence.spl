@@ -1,0 +1,76 @@
+; CER-EPIC-03
+; Assert epic-02-handoff-accepted after accepting E02-T99 and linking its Result.
+; At finalisation record contract-rules-hold, review-evidence-recorded and
+; claim-03-01-reviewed when supported by the checks.
+; Assert catalogue-link-unproven if the defect is demonstrated.
+; Record claim-03-01-remediation-verified only after the reviewer checks the fix.
+
+(meta plan
+  (id "CER-EPIC-03")
+  (title "Artifact catalogue evidence")
+  (version "0.1.0")
+  (status "draft")
+  (spec "development/epics/epic-03-artifact-catalogue-evidence/epic-03.contract.yaml"))
+
+(given task-bind-skill-locks)
+(meta task-bind-skill-locks
+  (description "E03-T01 Bind deployments to resolved skills")
+  (acceptance "A deployment shows source-backed exact lock and package digest references, or explicit unknowns. A changed current collection does not alter the historical link."))
+(normally r-ready-bind-skill-locks
+  (and task-bind-skill-locks epic-02-handoff-accepted)
+  ready-bind-skill-locks)
+(normally r-assign-bind-skill-locks
+  (and ready-bind-skill-locks)
+  assign-to-bind-skill-locks-engineer)
+
+(given task-catalogue-links)
+(meta task-catalogue-links
+  (description "E03-T02 Expose forward and reverse catalogue links")
+  (acceptance "Both traversals return the same exact version and digest and cite a covering checkpoint. Access-denied and unknown cases are explicit."))
+(normally r-ready-catalogue-links
+  (and task-catalogue-links epic-02-handoff-accepted completed-bind-skill-locks)
+  ready-catalogue-links)
+(normally r-assign-catalogue-links
+  (and ready-catalogue-links)
+  assign-to-catalogue-links-engineer)
+
+(given task-second-workload)
+(meta task-second-workload
+  (description "E03-T03 Validate the contract with a second workload")
+  (acceptance "Both workloads can be represented with the same core lifecycle identities. Reviewer can reproduce the two-way lookup for the selected scope."))
+(normally r-ready-second-workload
+  (and task-second-workload epic-02-handoff-accepted completed-catalogue-links)
+  ready-second-workload)
+(normally r-assign-second-workload
+  (and ready-second-workload)
+  assign-to-second-workload-engineer)
+
+(given task-finalise)
+(meta task-finalise
+  (description "E03-T99 Finalise and hand off")
+  (acceptance "A reviewer can navigate from a Foundry deployment to an exact skill package release and its publication evidence, then back to the captured deployments that consumed it. The reviewer records the evidence supporting the contract and the disposition of each claim. The handoff is reproducible from pinned revisions and retained evidence."))
+(normally r-ready-finalise
+  (and task-finalise epic-02-handoff-accepted completed-second-workload)
+  ready-finalise)
+(normally r-assign-finalise
+  (and ready-finalise)
+  assign-to-finalise-reviewer)
+
+(normally r-closure
+  (and epic-02-handoff-accepted completed-bind-skill-locks completed-catalogue-links completed-second-workload completed-finalise contract-rules-hold review-evidence-recorded claim-03-01-cleared)
+  epic-03-closure-ready)
+
+(normally r-claim-reviewed
+  (and claim-03-01-reviewed)
+  claim-03-01-cleared)
+
+(normally d-catalogue-link-unproven
+  (and catalogue-link-unproven)
+  (not claim-03-01-cleared))
+
+(normally r-claim-remediated
+  (and claim-03-01-reviewed claim-03-01-remediation-verified)
+  claim-03-01-cleared)
+
+(prefer d-catalogue-link-unproven r-claim-reviewed)
+(prefer r-claim-remediated d-catalogue-link-unproven)

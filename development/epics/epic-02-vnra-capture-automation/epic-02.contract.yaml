@@ -1,0 +1,17 @@
+contract_id: epic-02-vnra-capture-automation
+version: 0.1.0
+epic: CER-EPIC-02
+name: "VNRA capture contract and automation"
+scope: "Turn the manual pilot into a versioned, report-only capture path for VNRA. Define event identity and replay behaviour before attaching capture to the workflow."
+goals:
+  - "Replay produces no duplicate events, a partial run remains visibly incomplete, and a sealed digest mismatch verifies cryptographically while failing lineage."
+entry_requirements:
+  - "Reviewer accepts E01-T99 and records epic-01-handoff-accepted with the source evidence."
+rules:
+  - RULE-02-01: "Version each lifecycle event schema and mapping. Use a stable agent ID, an immutable release identity over the captured release inputs, and an environment-specific deployment ID. Record declared and observed values with their sources."
+  - RULE-02-02: "Key retries by repository, workflow run, attempt, event type and applicable artifact or subject identity. Exact repeats are idempotent and conflicts surface as findings or explicit corrections."
+  - RULE-02-03: "Capture is report-only. Represent missing, failed and conflicting evidence explicitly. Archive audit-critical artifacts or hashes and controlled references under the agreed retention and access policy."
+handoff: "Provide the approved event contract, replay and retention results, and the release/deployment identifiers used for catalogue joins."
+implementation_status:
+  scope: draft
+  ticket_acceptance: not run

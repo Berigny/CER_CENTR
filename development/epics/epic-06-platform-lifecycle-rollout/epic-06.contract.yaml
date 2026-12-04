@@ -1,0 +1,17 @@
+contract_id: epic-06-platform-lifecycle-rollout
+version: 0.1.0
+epic: CER-EPIC-06
+name: "Shared platform lifecycle capability"
+scope: "Package reusable capture components, provide a lifecycle view and onboard a second team. Qualify read-only chat when the verified-read prerequisites are available."
+goals:
+  - "A second team onboards through the shared workflow. A reviewer traces a deployment from the lifecycle view and sealed export with no access to the original runner or chat."
+entry_requirements:
+  - "Reviewer accepts E05-T99 and records epic-05-handoff-accepted with the source evidence."
+rules:
+  - RULE-06-01: "Reuse Daintree’s existing CI and Foundry controls. The shared contract and reusable components have versioning, ownership, compatibility checks and an onboarding path."
+  - RULE-06-02: "Lifecycle links resolve from agent/release/environment to source workflow, observed deployment, catalogue release and sealed evidence. Audit from a fresh clone works with independently trusted checkpoint material."
+  - RULE-06-03: "If chat is introduced, it uses authorised verified reads and cites object IDs and a checkpoint. Keep lifecycle review available independently of chat."
+handoff: "Provide the versioned platform components, onboarding and review evidence, ongoing ownership and any linked follow-ups, including chat if deferred."
+implementation_status:
+  scope: draft
+  ticket_acceptance: not run

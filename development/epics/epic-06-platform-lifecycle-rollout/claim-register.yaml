@@ -1,0 +1,13 @@
+claims:
+  - id: CLAIM-06-01
+    epic: CER-EPIC-06
+    kind: defeasible
+    status: open
+    text: "A second team can onboard and reviewers can trace releases independently from retained evidence."
+    evidence_refs:
+      - findings/01-platform-interfaces.md
+    defeaters:
+      - text: "Shared capture needs the original runner’s state or credentials, lifecycle links omit exact releases, or traceability depends on chat."
+        mitigating_ticket: E06-T03
+    spl_defeater: d-shared-onboarding-unproven
+    tickets: [E06-T03, E06-T99]

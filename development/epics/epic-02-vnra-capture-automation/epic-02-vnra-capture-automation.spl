@@ -1,0 +1,76 @@
+; CER-EPIC-02
+; Assert epic-01-handoff-accepted after accepting E01-T99 and linking its Result.
+; At finalisation record contract-rules-hold, review-evidence-recorded and
+; claim-02-01-reviewed when supported by the checks.
+; Assert replay-or-retention-unproven if the defect is demonstrated.
+; Record claim-02-01-remediation-verified only after the reviewer checks the fix.
+
+(meta plan
+  (id "CER-EPIC-02")
+  (title "VNRA capture contract and automation")
+  (version "0.1.0")
+  (status "draft")
+  (spec "development/epics/epic-02-vnra-capture-automation/epic-02.contract.yaml"))
+
+(given task-define-capture-contract)
+(meta task-define-capture-contract
+  (description "E02-T01 Define versioned event and retention contract")
+  (acceptance "Pilot artifacts map to the contract with provenance. The contract distinguishes unknowns from failures and lists keys and expected outcomes for replay, conflict and a new attempt."))
+(normally r-ready-define-capture-contract
+  (and task-define-capture-contract epic-01-handoff-accepted)
+  ready-define-capture-contract)
+(normally r-assign-define-capture-contract
+  (and ready-define-capture-contract)
+  assign-to-define-capture-contract-engineer)
+
+(given task-automate-vnra)
+(meta task-automate-vnra
+  (description "E02-T02 Attach report-only VNRA capture")
+  (acceptance "VNRA promotion outcome stays controlled by Daintree’s existing gate. Success, failed capture and partial run each produce the expected status and secure references."))
+(normally r-ready-automate-vnra
+  (and task-automate-vnra epic-01-handoff-accepted completed-define-capture-contract)
+  ready-automate-vnra)
+(normally r-assign-automate-vnra
+  (and ready-automate-vnra)
+  assign-to-automate-vnra-engineer)
+
+(given task-test-replay-and-lineage)
+(meta task-test-replay-and-lineage
+  (description "E02-T03 Exercise replay, retention and lineage")
+  (acceptance "Exact replay creates zero additional lifecycle events. Partial data stays incomplete. The mismatch seal passes store verification and fails lineage, and the retained artifact can be fetched and checked by digest."))
+(normally r-ready-test-replay-and-lineage
+  (and task-test-replay-and-lineage epic-01-handoff-accepted completed-automate-vnra)
+  ready-test-replay-and-lineage)
+(normally r-assign-test-replay-and-lineage
+  (and ready-test-replay-and-lineage)
+  assign-to-test-replay-and-lineage-engineer)
+
+(given task-finalise)
+(meta task-finalise
+  (description "E02-T99 Finalise and hand off")
+  (acceptance "Replay produces no duplicate events, a partial run remains visibly incomplete, and a sealed digest mismatch verifies cryptographically while failing lineage. The reviewer records the evidence supporting the contract and the disposition of each claim. The handoff is reproducible from pinned revisions and retained evidence."))
+(normally r-ready-finalise
+  (and task-finalise epic-01-handoff-accepted completed-test-replay-and-lineage)
+  ready-finalise)
+(normally r-assign-finalise
+  (and ready-finalise)
+  assign-to-finalise-reviewer)
+
+(normally r-closure
+  (and epic-01-handoff-accepted completed-define-capture-contract completed-automate-vnra completed-test-replay-and-lineage completed-finalise contract-rules-hold review-evidence-recorded claim-02-01-cleared)
+  epic-02-closure-ready)
+
+(normally r-claim-reviewed
+  (and claim-02-01-reviewed)
+  claim-02-01-cleared)
+
+(normally d-replay-or-retention-unproven
+  (and replay-or-retention-unproven)
+  (not claim-02-01-cleared))
+
+(normally r-claim-remediated
+  (and claim-02-01-reviewed claim-02-01-remediation-verified)
+  claim-02-01-cleared)
+
+(prefer d-replay-or-retention-unproven r-claim-reviewed)
+(prefer r-claim-remediated d-replay-or-retention-unproven)

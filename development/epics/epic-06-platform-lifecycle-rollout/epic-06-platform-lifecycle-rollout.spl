@@ -1,0 +1,87 @@
+; CER-EPIC-06
+; Assert epic-05-handoff-accepted after accepting E05-T99 and linking its Result.
+; At finalisation record contract-rules-hold, review-evidence-recorded and
+; claim-06-01-reviewed when supported by the checks.
+; Assert shared-onboarding-unproven if the defect is demonstrated.
+; Record claim-06-01-remediation-verified only after the reviewer checks the fix.
+
+(meta plan
+  (id "CER-EPIC-06")
+  (title "Shared platform lifecycle capability")
+  (version "0.1.0")
+  (status "draft")
+  (spec "development/epics/epic-06-platform-lifecycle-rollout/epic-06.contract.yaml"))
+
+(given task-package-reusable-capture)
+(meta task-package-reusable-capture
+  (description "E06-T01 Package the reusable capture workflow")
+  (acceptance "A new workload can configure capture using the published interface with environment-scoped credentials and reproduces equivalent evidence output."))
+(normally r-ready-package-reusable-capture
+  (and task-package-reusable-capture epic-05-handoff-accepted)
+  ready-package-reusable-capture)
+(normally r-assign-package-reusable-capture
+  (and ready-package-reusable-capture)
+  assign-to-package-reusable-capture-engineer)
+
+(given task-build-lifecycle-view)
+(meta task-build-lifecycle-view
+  (description "E06-T02 Build the read-only lifecycle view")
+  (acceptance "An operator traces an agent release through the lifecycle view. A reviewer with export and trusted checkpoint verifies integrity and checks lineage independently."))
+(normally r-ready-build-lifecycle-view
+  (and task-build-lifecycle-view epic-05-handoff-accepted completed-package-reusable-capture)
+  ready-build-lifecycle-view)
+(normally r-assign-build-lifecycle-view
+  (and ready-build-lifecycle-view)
+  assign-to-build-lifecycle-view-engineer)
+
+(given task-onboard-second-team)
+(meta task-onboard-second-team
+  (description "E06-T03 Onboard a second team and run a review drill")
+  (acceptance "The team completes onboarding and independent review works without original runner or chat access. Remaining workload-specific steps have owners."))
+(normally r-ready-onboard-second-team
+  (and task-onboard-second-team epic-05-handoff-accepted completed-build-lifecycle-view)
+  ready-onboard-second-team)
+(normally r-assign-onboard-second-team
+  (and ready-onboard-second-team)
+  assign-to-onboard-second-team-engineer)
+
+(given task-qualify-verified-chat)
+(meta task-qualify-verified-chat
+  (description "E06-T04 Qualify read-only lifecycle chat")
+  (acceptance "An enabled chat cites verified objects and checkpoint, validates the displayed values and abstains on missing evidence or unauthorised reads. A deferred chat has a tracked dependency and the independent lifecycle review is demonstrated."))
+(normally r-ready-qualify-verified-chat
+  (and task-qualify-verified-chat epic-05-handoff-accepted completed-onboard-second-team)
+  ready-qualify-verified-chat)
+(normally r-assign-qualify-verified-chat
+  (and ready-qualify-verified-chat)
+  assign-to-qualify-verified-chat-reviewer)
+
+(given task-finalise)
+(meta task-finalise
+  (description "E06-T99 Finalise and hand off")
+  (acceptance "A second team onboards through the shared workflow. A reviewer traces a deployment from the lifecycle view and sealed export with no access to the original runner or chat. The reviewer records the evidence supporting the contract and the disposition of each claim. The handoff is reproducible from pinned revisions and retained evidence."))
+(normally r-ready-finalise
+  (and task-finalise epic-05-handoff-accepted completed-qualify-verified-chat)
+  ready-finalise)
+(normally r-assign-finalise
+  (and ready-finalise)
+  assign-to-finalise-reviewer)
+
+(normally r-closure
+  (and epic-05-handoff-accepted completed-package-reusable-capture completed-build-lifecycle-view completed-onboard-second-team completed-qualify-verified-chat completed-finalise contract-rules-hold review-evidence-recorded claim-06-01-cleared)
+  epic-06-closure-ready)
+
+(normally r-claim-reviewed
+  (and claim-06-01-reviewed)
+  claim-06-01-cleared)
+
+(normally d-shared-onboarding-unproven
+  (and shared-onboarding-unproven)
+  (not claim-06-01-cleared))
+
+(normally r-claim-remediated
+  (and claim-06-01-reviewed claim-06-01-remediation-verified)
+  claim-06-01-cleared)
+
+(prefer d-shared-onboarding-unproven r-claim-reviewed)
+(prefer r-claim-remediated d-shared-onboarding-unproven)

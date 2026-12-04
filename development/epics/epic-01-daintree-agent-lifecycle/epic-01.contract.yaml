@@ -1,22 +1,67 @@
 contract_id: epic-01-daintree-agent-lifecycle
-version: 0.1.0
+version: 0.4.0
 epic: CER-EPIC-01
-name: Daintree agent lifecycle evidence
+name: VNRA promotion evidence pilot
+scope: "Develop and verify the offline Daintree adapter against synthetic fixtures, then capture one qualified Dev-to-Test promotion using approved synthetic runtime inputs. Use the existing EvidenceLab CLI and the private Forgejo pilot repository."
 goals:
-  - Trace an observed Foundry deployment to an evaluated release and its source artifacts.
-  - Verify a published export from a fresh clone against a separately held checkpoint.
-  - Extend capture to catalogue, operations and a protected promotion control in stages.
+  - "A second reviewer verifies a fresh Forgejo clone against an independent checkpoint and matches the two passing candidate evaluations to the digest observed on the exact deployed Foundry version."
+governed_by:
+  - "../../../spec/evidence-0.md"
+  - "../../../spec/store-0.md"
+  - "../../../docs/roadmap.md#delivery-phases-proposed"
+  - "findings/03-test-run-inventory.md"
+  - "findings/04-source-field-bindings.md"
+entry_requirements:
+  - "E01-T01 uses invented values in source-shaped files to exercise the offline adapter, without depending on a workflow run."
+  - "E01-T08 requires the tested adapter and an accepted E01-T07 run and attempt, source data classification, artifact set and Foundry observation. Record the owners' approval to capture and publish that set before asserting pilot-run-approved."
 rules:
-  - RULE-01-01: The pilot uses synthetic inputs and observes the existing VNRA test promotion.
-  - RULE-01-02: Evidence distinguishes stable agent, immutable release and environment deployment identities and attributes each assertion to its source. Integrity and release lineage are checked separately.
-  - RULE-01-03: Publish sealed exports with no secrets or restricted source payloads. Keep required source artifacts retrievable under agreed access and retention.
-  - RULE-01-04: Enforcement requires agreed policy, exception and outage handling, plus applicable EvidenceLab trust and real-data prerequisites.
+  - RULE-01-01: "Use a completed Test promotion with owner-confirmed synthetic runtime inputs and one run/attempt. Keep workflow head and source build commit separate. Pin the workflow, source, EvidenceLab revision, report inventory and exact Foundry version observation."
+  - RULE-01-02: "Require both source suites to be available and passed, from the same candidate and source commit. The expected image digest, both observed candidate digests, deployment ACR digest and independently read Foundry version digest must agree. Compare version and agent identity for the deployment and Test observation separately. Keep baseline/comparison outcomes, config and approval status distinct."
+  - RULE-01-03: "Keep report bytes in approved storage. Only allowlisted metadata, controlled source references and original-byte hashes enter the export. Mark missing approval and effective config evidence unknown. Keep endpoints, identity objects, runtime settings, evaluation items, dataset contents, errors and seeds out of the export."
+  - RULE-01-04: "Run the adapter locally without network or deployment credentials. Report integrity independently from lineage. Missing required data is incomplete, contradictory source or digest data is a mismatch, and a complete non-passing candidate is evaluation-failed. Only a complete match is eligible for pilot publication."
+  - RULE-01-05: "Use a signed EvidenceLab checkpoint and publish the qualified run in a distinct export directory preserving export bytes. Record the checkpoint and store public key separately from Forgejo. A second reviewer verifies the exact export commit and the source-bound lineage."
+  - RULE-01-06: "Label fixture manifests, object payloads and lineage reports as fixture evidence. Fixture inputs use invented identifiers, digests and artifact references. The local fixture export exercises the same integrity and lineage checks. Publication for a workflow run requires accepted source provenance and the qualified-workflow evidence label."
+input_contract:
+  run_manifest:
+    file: capture-input.json
+    fields:
+      - "evidence_source: fixture or qualified_workflow. The qualified_workflow label requires reviewer qualification recorded in E01-T07."
+      - "repository, workflow path, run_id, run_attempt, workflow_head_sha, target_environment, source_commit_sha, expected_image_digest"
+      - "artifacts keyed by role, each with GitHub artifact ID or retained source record ID, archive member or relative path and expected exact-byte SHA-256"
+      - "Foundry version observation stored as a separate approved metadata file with a file hash, controlled source reference, observed_at UTC, environment, agent name, exact version, status, digest from definition.image and optional digest from metadata.imageDigest"
+    production: "E01-T01 authors the fixture manifest. E01-T07 produces the qualified workflow manifest. The local adapter hashes supplied files independently and checks them against the manifest."
+  required_artifacts:
+    candidate_chat: "vnra-foundry-source-evaluation-prot-dev / foundry-source-chat-evaluation.json"
+    candidate_full: "vnra-foundry-source-evaluation-prot-dev / foundry-source-full-assessment-evaluation.json"
+    baseline_chat: "vnra-foundry-target-evaluation-prot-test / foundry-target-chat-evaluation.json"
+    baseline_full: "vnra-foundry-target-evaluation-prot-test / foundry-target-full-assessment-evaluation.json"
+    comparison_chat: "vnra-foundry-evaluation-comparison-prot-test / foundry-chat-promotion-comparison.json"
+    comparison_full: "vnra-foundry-evaluation-comparison-prot-test / foundry-full-assessment-promotion-comparison.json"
+    deployment: "vnra-promotion-deployment-prot-test / target-hosted-agent-deployment.json"
+  candidate_binding: "Use schema_version 1. Verify available and passed are booleans. Use the pinned source reports' evaluation_kind chat_policy and full_assessment, agent name/version, agent_image @sha256 suffix, source_commit_sha, dataset_sha256 and evaluation/run IDs. A target-only or unavailable report cannot supply candidate evidence."
+  deployment_binding: "Use agent_name, agent_version and agent_status from the deployment report. Attribute image_digest from that report to target ACR. Use the exact-version Foundry definition.image digest for the independent digest and carry its observation timestamp. Metadata alone leaves the definition digest unknown. Disagreeing definition and metadata digests are a mismatch."
+  context_evidence: "Bind each schema_version 1 comparison to the corresponding evaluation_kind and candidate agent/version. Retain baseline and comparison outcomes with their roles. An explicitly unavailable baseline is acceptable when the comparison records the workflow's allowance and passes. Record configuration or approval as unknown unless a reviewed source supports it. A captured GitHub approval event is a workflow observation."
+output_contract:
+  entry_point: "python scripts/capture_vnra_promotion_evidence.py --run-manifest <file> --artifacts-dir <dir> --out <dir> --evidence <path>"
+  stages: "Build, two candidate evaluations, promotion and deployment, linked by prior evidence object IDs in inline content. Preserve evidence source, run ID and attempt and source artifact hashes. Stage-specific subject keys identify the run and stage."
+  profile: "Use evidence/0 assert objects with Daintree's versioned pilot schema hash and a capture service actor. Use EvidenceLab CLI for content hash and seal. E01-T08 authors and seals the store with development keys."
+  lineage_report: "Evidence source, named match, mismatch, incomplete or evaluation-failed state, reasons, expected and source-specific observed digests, and relevant object IDs where present. A fixture match is eligible for local verification. E01-T08 requires a qualified workflow match for publication."
+  forgejo_path: "runs/<run-id>/attempt-<attempt>/export/"
 open_items:
-  - Confirm pilot workflow access, run selection and evaluation artifact fields.
-  - Confirm artifact retention, export custody and checkpoint distribution before automation.
-  - Confirm the protected environment, exception authority and outage behaviour before enforcement.
+  - owner: Daintree VNRA workload owner
+    decision: "Name a retained eligible run or arrange a new Test run. Confirm what the actual evaluation inputs contain."
+    ticket: E01-T07
+  - owner: Daintree operator and data owner
+    decision: "Approve artifact access and projection, retention and exact Foundry version read. Confirm report schema and evidence gaps against the selected payloads."
+    ticket: E01-T07
+  - owner: EvidenceLab pilot owner and Daintree owner
+    decision: "Confirm publisher, independent reviewer and checkpoint custody. Record approval to capture and publish the qualified workflow artifacts."
+    ticket: E01-T07
+handoff: "Provide the approved field map, capture fixtures with synthetic values, release/digest bindings, artifact inventory and retention exceptions, adapter revision, review report and Forgejo export commit to Epic 02."
 implementation_status:
   scope: draft
-  pilot_fixture_verified: true
-  daintree_run_captured: false
-  hence_validation: not run
+  actions_inventory: complete
+  fixture_adapter: verified locally
+  qualified_run: null
+  workflow_capture_approval: pending
+  ticket_acceptance: not run

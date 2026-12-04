@@ -1,0 +1,17 @@
+contract_id: epic-05-protected-promotion-control
+version: 0.1.0
+epic: CER-EPIC-05
+name: "Protected promotion control"
+scope: "Introduce one deterministic Daintree control for exact-release evaluation matches in an agreed protected environment. Exercise the control with synthetic inputs before relying on it for real decisions."
+goals:
+  - "Pass, mismatch, unavailable evidence and authorised exception behave as agreed. A reviewer reconstructs each decision from the policy version and evidence."
+entry_requirements:
+  - "Reviewer accepts E04-T99 and records epic-04-handoff-accepted with the source evidence."
+rules:
+  - RULE-05-01: "Enforce exact candidate release and passing evaluation match against the accepted policy in the protected environment. Bind the decision to target environment, suite, threshold, configuration and evidence checkpoint as applicable."
+  - RULE-05-02: "Record unavailable, stale and invalid evidence and apply the agreed outage policy. Exceptions carry bound authority, scope, expiry and rationale, and never appear as a passing evaluation."
+  - RULE-05-03: "Before real enforcement, establish EvidenceLab’s applicable real-data prerequisites and Daintree’s environment protection, including bound approvers, trusted checkpoint/time and independent custody."
+handoff: "Provide the effective policy, verified case matrix, configuration and operational response for onboarding other workloads."
+implementation_status:
+  scope: draft
+  ticket_acceptance: not run

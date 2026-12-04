@@ -1,0 +1,76 @@
+; CER-EPIC-04
+; Assert epic-03-handoff-accepted after accepting E03-T99 and linking its Result.
+; At finalisation record contract-rules-hold, review-evidence-recorded and
+; claim-04-01-reviewed when supported by the checks.
+; Assert rollback-observation-unproven if the defect is demonstrated.
+; Record claim-04-01-remediation-verified only after the reviewer checks the fix.
+
+(meta plan
+  (id "CER-EPIC-04")
+  (title "Operational lifecycle evidence")
+  (version "0.1.0")
+  (status "draft")
+  (spec "development/epics/epic-04-operational-lifecycle/epic-04.contract.yaml"))
+
+(given task-observe-runtime)
+(meta task-observe-runtime
+  (description "E04-T01 Capture configuration and runtime observations")
+  (acceptance "A test change yields a recorded declared change, a separate observation and a reproducible drift result. Restricted settings are projected as authorised fingerprints or omitted with a reason."))
+(normally r-ready-observe-runtime
+  (and task-observe-runtime epic-03-handoff-accepted)
+  ready-observe-runtime)
+(normally r-assign-observe-runtime
+  (and ready-observe-runtime)
+  assign-to-observe-runtime-engineer)
+
+(given task-record-operational-transitions)
+(meta task-record-operational-transitions
+  (description "E04-T02 Capture rollback and retirement transitions")
+  (acceptance "Success, failed and unknown outcomes are distinct. Retirement and revocation have independent evidence. A rollback with changed configuration reports evaluation applicability as unknown or mismatched."))
+(normally r-ready-record-operational-transitions
+  (and task-record-operational-transitions epic-03-handoff-accepted completed-observe-runtime)
+  ready-record-operational-transitions)
+(normally r-assign-record-operational-transitions
+  (and ready-record-operational-transitions)
+  assign-to-record-operational-transitions-engineer)
+
+(given task-review-test-rollback)
+(meta task-review-test-rollback
+  (description "E04-T03 Demonstrate and report a test rollback")
+  (acceptance "A reviewer can use the lookup to reconstruct the before/after state, exact restored release, observed Foundry status and evaluation conclusion."))
+(normally r-ready-review-test-rollback
+  (and task-review-test-rollback epic-03-handoff-accepted completed-record-operational-transitions)
+  ready-review-test-rollback)
+(normally r-assign-review-test-rollback
+  (and ready-review-test-rollback)
+  assign-to-review-test-rollback-engineer)
+
+(given task-finalise)
+(meta task-finalise
+  (description "E04-T99 Finalise and hand off")
+  (acceptance "A test rollback identifies the release restored, what Foundry observed and which passing evaluation still applies. The reviewer records the evidence supporting the contract and the disposition of each claim. The handoff is reproducible from pinned revisions and retained evidence."))
+(normally r-ready-finalise
+  (and task-finalise epic-03-handoff-accepted completed-review-test-rollback)
+  ready-finalise)
+(normally r-assign-finalise
+  (and ready-finalise)
+  assign-to-finalise-reviewer)
+
+(normally r-closure
+  (and epic-03-handoff-accepted completed-observe-runtime completed-record-operational-transitions completed-review-test-rollback completed-finalise contract-rules-hold review-evidence-recorded claim-04-01-cleared)
+  epic-04-closure-ready)
+
+(normally r-claim-reviewed
+  (and claim-04-01-reviewed)
+  claim-04-01-cleared)
+
+(normally d-rollback-observation-unproven
+  (and rollback-observation-unproven)
+  (not claim-04-01-cleared))
+
+(normally r-claim-remediated
+  (and claim-04-01-reviewed claim-04-01-remediation-verified)
+  claim-04-01-cleared)
+
+(prefer d-rollback-observation-unproven r-claim-reviewed)
+(prefer r-claim-remediated d-rollback-observation-unproven)
