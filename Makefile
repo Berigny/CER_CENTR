@@ -1,4 +1,4 @@
-.PHONY: verify-page
+.PHONY: verify-page forgejo
 
 PORT ?= 8000
 
@@ -12,3 +12,6 @@ else
 	@echo "Open http://127.0.0.1:$(PORT)/tools/verify-page/"
 	python3 -m http.server $(PORT) --bind 127.0.0.1
 endif
+
+forgejo:
+	docker compose -f tools/forgejo/compose.yaml up -d

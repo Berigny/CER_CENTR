@@ -118,6 +118,10 @@ python3 -m http.server 8000 --bind 127.0.0.1    # from the repository root
 
 Then open `http://127.0.0.1:8000/tools/verify-page/` and choose that folder. The page shows the report `store verify` printed for the export; the files are read in the browser and sent nowhere. The page takes exports of up to 400 MB; larger ones need `store verify`. The commands, their output and exit status are in [`crates/evidence-cli/README.md`](crates/evidence-cli/README.md), and the page in [`tools/verify-page/README.md`](tools/verify-page/README.md).
 
+### Local Forgejo pilot
+
+Run `docker compose -f tools/forgejo/compose.yaml up -d` from the checkout root to start a local Forgejo instance for sealed exports. The guide covers first-time setup and a round trip using a checked-in synthetic export. [Forgejo quick start](tools/forgejo/README.md)
+
 ## From JavaScript and Python
 
 The WebAssembly module and the Python package are the same Rust core, so they return byte-for-byte the same results as the command-line tool. Both run the canonicalisation, object and store/0 vectors in CI. coordinate/0 is not in the bindings yet: its vectors, like the number-formatting ones, are checked by the Rust crates and the JavaScript reference.

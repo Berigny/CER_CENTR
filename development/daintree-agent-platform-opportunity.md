@@ -57,3 +57,7 @@ Show a disposable modified export failing integrity verification. Also show the 
 | **Platform variation and outages** | A second workload may expose different release identifiers and configuration. Test it before sharing components. Agree how protected promotion responds to unavailable evidence and how a time-limited exception is recorded. |
 
 The immediate decision is to nominate the VNRA Test operator, confirm the synthetic inputs and designate who retains and independently reviews the evidence. The Test run gives Daintree a release-level proof point before investing in shared capture or a promotion rule. [E01-T07](epics/epic-01-daintree-agent-lifecycle/tickets/E01-T07-qualify-vnra-run.md)
+
+## Local Forgejo pilot
+
+From an EvidenceLab checkout, run `docker compose -f tools/forgejo/compose.yaml up -d` or `make forgejo` to start a localhost instance with persistent storage. The quick start covers creating an admin account and publishing, cloning and verifying a checked-in synthetic export. [Forgejo quick start](../tools/forgejo/README.md)

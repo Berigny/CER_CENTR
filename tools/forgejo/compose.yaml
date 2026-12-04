@@ -1,0 +1,19 @@
+name: evidencelab-forgejo
+
+services:
+  forgejo:
+    image: codeberg.org/forgejo/forgejo:17.0.2
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${FORGEJO_PORT:-3000}:3000"
+    environment:
+      FORGEJO__server__ROOT_URL: "http://localhost:${FORGEJO_PORT:-3000}/"
+      FORGEJO__server__DISABLE_SSH: "true"
+      FORGEJO__database__DB_TYPE: sqlite3
+      FORGEJO__service__DISABLE_REGISTRATION: "true"
+      FORGEJO__repository__FORCE_PRIVATE: "true"
+    volumes:
+      - forgejo-data:/data
+
+volumes:
+  forgejo-data:
