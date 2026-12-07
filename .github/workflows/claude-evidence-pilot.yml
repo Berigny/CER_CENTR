@@ -49,7 +49,7 @@ jobs:
               --env ANTHROPIC_API_KEY --env PILOT_MODE=anthropic "$image" serve
             address="$(docker port claude-pilot-test 8080/tcp)"
             if curl --fail --silent --show-error --max-time 3 --retry 5 \
-              --retry-connrefused --retry-delay 1 "http://$address/health" >/dev/null; then
+              --retry-all-errors --retry-delay 1 "http://$address/health" >/dev/null; then
               ready=true
             fi
             deployed="$(docker inspect claude-pilot-test --format '{{.Image}}')"
