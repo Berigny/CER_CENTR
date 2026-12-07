@@ -9,10 +9,29 @@ const applications = [
 ];
 const prompt = [
     "For each invented application, list the required fields whose value is absent or empty.",
-    "Return only a JSON array with one object per application, with keys case_id and missing_fields.",
+    "Return a JSON object with a cases array containing one result per application.",
     "Required fields: " + fields.join(", "),
     "Applications: " + JSON.stringify(applications),
 ].join("\n");
+const outputSchema = {
+    type: "object",
+    properties: {
+        cases: {
+            type: "array",
+            items: {
+                type: "object",
+                properties: {
+                    case_id: { type: "string", enum: applications.map(application => application.case_id) },
+                    missing_fields: { type: "array", items: { type: "string", enum: fields } },
+                },
+                required: ["case_id", "missing_fields"],
+                additionalProperties: false,
+            },
+        },
+    },
+    required: ["cases"],
+    additionalProperties: false,
+};
 
 const mode = process.env.PILOT_MODE ?? "fixture";
 const model = process.env.CLAUDE_MODEL ?? "claude-sonnet-4-6";
@@ -21,11 +40,11 @@ async function complete() {
     if (mode === "fixture") {
         return {
             model: "fixture",
-            text: JSON.stringify([
+            text: JSON.stringify({ cases: [
                 { case_id: "SYN-001", missing_fields: [] },
                 { case_id: "SYN-002", missing_fields: ["consent_ref"] },
                 { case_id: "SYN-003", missing_fields: ["contact_ref", "consent_ref"] },
-            ]),
+            ] }),
         };
     }
     if (mode !== "anthropic") throw new Error("invalid_mode");
@@ -43,6 +62,7 @@ async function complete() {
             model,
             max_tokens: 512,
             messages: [{ role: "user", content: prompt }],
+            output_config: { format: { type: "json_schema", schema: outputSchema } },
         }),
         signal: AbortSignal.timeout(45000),
         redirect: "error",
@@ -58,7 +78,7 @@ async function complete() {
 }
 
 function score(text) {
-    const entries = JSON.parse(text);
+    const entries = JSON.parse(text)?.cases;
     if (!Array.isArray(entries) || entries.length !== applications.length) throw new Error();
     const results = new Map();
     for (const entry of entries) {
