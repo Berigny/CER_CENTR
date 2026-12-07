@@ -1,0 +1,86 @@
+name: Claude evidence pilot
+
+on:
+  push:
+    branches: [codex/claude-evidence-pilot]
+    paths:
+      - '.github/workflows/claude-evidence-pilot.yml'
+      - 'tools/claude-pilot/**'
+
+permissions:
+  contents: read
+
+jobs:
+  evaluate:
+    if: github.repository == 'Berigny/CER_CENTR'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build EvidenceLab CLI
+        run: cargo build --release --locked -p evidence-cli
+      - name: Build candidate
+        run: |
+          docker build --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --tag claude-pilot:candidate tools/claude-pilot
+      - name: Evaluate the candidate and observe the local test deployment
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.NUMERAL }}
+        run: |
+          set -euo pipefail
+          trap 'docker rm -f claude-pilot-candidate claude-pilot-test >/dev/null 2>&1 || true' EXIT
+          dir="$RUNNER_TEMP/claude-pilot"
+          mkdir -p "$dir"
+          image="$(docker image inspect claude-pilot:candidate --format '{{.Id}}')"
+          docker run --name claude-pilot-candidate \
+            --env ANTHROPIC_API_KEY --env PILOT_MODE=anthropic \
+            "$image" > "$dir/evaluation.json"
+          evaluated="$(docker inspect claude-pilot-candidate --format '{{.Image}}')"
+
+          deployed=""
+          ready=false
+          if node -e 'const r = require(process.argv[1]); process.exit(r.status === "pass" ? 0 : 1)' "$dir/evaluation.json"; then
+            docker run --detach --name claude-pilot-test --publish 127.0.0.1::8080 \
+              --env ANTHROPIC_API_KEY --env PILOT_MODE=anthropic "$image" serve
+            address="$(docker port claude-pilot-test 8080/tcp)"
+            if curl --fail --silent --show-error --max-time 3 --retry 5 \
+              --retry-connrefused --retry-delay 1 "http://$address/health" >/dev/null; then
+              ready=true
+            fi
+            deployed="$(docker inspect claude-pilot-test --format '{{.Image}}')"
+          fi
+          node -e '
+            const [candidate_image, evaluated_image, deployed, ready] = process.argv.slice(1);
+            console.log(JSON.stringify({
+              candidate_image, evaluated_image, test_image: deployed || null, ready: ready === "true",
+              environment: "actions-local-docker-test", observed_at: new Date().toISOString()
+            }));
+          ' "$image" "$evaluated" "$deployed" "$ready" > "$dir/runtime.json"
+      - name: Seal and verify the EvidenceLab export
+        run: |
+          cp tools/claude-pilot/capture-schema.json "$RUNNER_TEMP/claude-pilot/"
+          node tools/claude-pilot/capture.mjs \
+            "$RUNNER_TEMP/claude-pilot" target/release/evidence "$GITHUB_SHA" \
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            "$GITHUB_RUN_ATTEMPT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: claude-evidence-pilot
+          if-no-files-found: error
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/claude-pilot/export/
+            ${{ runner.temp }}/claude-pilot/evaluation.json
+            ${{ runner.temp }}/claude-pilot/runtime.json
+            ${{ runner.temp }}/claude-pilot/lineage.json
+            ${{ runner.temp }}/claude-pilot/verification.json
+            ${{ runner.temp }}/claude-pilot/capture-schema.json
+      - name: Require passing evaluation and matching deployment
+        run: |
+          node -e 'const r = require(process.argv[1]); process.exit(r.lineage === "match" ? 0 : 1)' \
+            "$RUNNER_TEMP/claude-pilot/lineage.json"

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Synthetic Claude pilot stage v1",
+  "type": "object",
+  "required": ["stage", "data_classification", "source", "mode", "report_hash", "report"],
+  "properties": {
+    "stage": { "enum": ["evaluation", "runtime"] },
+    "data_classification": { "const": "synthetic" },
+    "source": {
+      "type": "object",
+      "required": ["commit", "run_url", "attempt"],
+      "properties": {
+        "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "run_url": { "type": "string" },
+        "attempt": { "type": "string" }
+      }
+    },
+    "mode": { "enum": ["fixture", "anthropic"] },
+    "report_hash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "report": { "type": "object" },
+    "evaluated_image": { "type": "string" },
+    "evaluation_object": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "lineage": { "enum": ["match", "mismatch", "incomplete", "evaluation-failed"] }
+  }
+}
